@@ -1,4 +1,4 @@
-"""Page 5 — Before / After (synthetic until Person 2 delivers). Layout only.
+"""Page 5: Before / After (synthetic until Person 2 delivers). Layout only.
 See DASHBOARD_AGENT_BRIEF.md page 5 and section 7.2.
 """
 
@@ -17,7 +17,7 @@ from src.analysis import comparison
 from src.viz import charts
 
 ui.page_setup()
-ui.page_header("⚖️ Before / After", "QoS impact per scenario · before (no QoS) vs after")
+ui.page_header("Before / After")
 
 conn, cfg = ui.get_context()
 ui.sidebar(conn, cfg, show_partition=False)
@@ -25,18 +25,18 @@ ui.synthetic_banner(conn)
 
 # --- STUB NOTICE: this page is fed by Person 2's deliverable ---
 st.info(
-    "**Pending Person 2.** Real `data/raw/measurements_qos.csv` (+ optional "
-    "`comparison_summary.csv` with p-values) will replace the synthetic numbers "
-    "automatically on the next pipeline run. No code change needed."
+    "Pending Person 2. Real `data/raw/measurements_qos.csv` and an optional "
+    "`comparison_summary.csv` with p-values will replace the synthetic numbers "
+    "on the next pipeline run."
 )
 
 summary = ui.read_table(conn, "comparison_summary")
 if summary.empty:
-    st.info("No comparison data yet. Run `python scripts/generate_placeholder_qos_data.py` then `python scripts/run_pipeline.py`.")
+    st.info("No comparison data. Run `python scripts/generate_placeholder_qos_data.py` then `python scripts/run_pipeline.py`.")
     st.stop()
 
 if not comparison.has_pvalues(summary):
-    st.caption("Indicative only — **no significance test**. Person 2's `comparison_summary.csv` with `p_value` will be shown verbatim when it exists.")
+    st.caption("Indicative only, no significance test. Person 2's comparison_summary.csv with p_value will be shown verbatim when it exists.")
 
 for metric in schemas.CANONICAL_QOS_METRICS:
     if metric not in set(summary["metric"]):

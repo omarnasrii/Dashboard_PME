@@ -1,4 +1,4 @@
-"""Page 4 — Optimization (synthetic until Person 1 delivers). Layout only.
+"""Page 4: Optimization (synthetic until Person 1 delivers). Layout only.
 See DASHBOARD_AGENT_BRIEF.md page 4.
 """
 
@@ -15,7 +15,7 @@ from src import ui
 from src.viz import charts
 
 ui.page_setup()
-ui.page_header("🛠️ Optimization", "QoS actions decided by the decision engine (Person 1)")
+ui.page_header("Optimization")
 
 conn, cfg = ui.get_context()
 ui.sidebar(conn, cfg, show_partition=False)
@@ -33,12 +33,12 @@ c[1].metric("Applied", int(actions["applied"].fillna(0).sum()) if "applied" in a
 st.divider()
 st.plotly_chart(charts.actions_counts(actions), width="stretch")
 
-st.subheader("Counts per condition / policy")
+st.subheader("Counts per condition and policy")
 st.dataframe(
     ui.format_table(actions.groupby(["condition", "policy_id", "qos_class"]).size().reset_index(name="n")),
     width="stretch",
     hide_index=True,
 )
 
-st.subheader("Timeline")
+st.subheader("Actions")
 st.dataframe(ui.format_table(actions.sort_values("timestamp")), width="stretch", hide_index=True)

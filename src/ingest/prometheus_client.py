@@ -1,4 +1,4 @@
-"""Optional Prometheus client (live mode) — **stub**.
+"""Optional Prometheus client (live mode). Stub.
 
 Off by default (``prometheus.enabled: false``). This is the one deliverable that
 depends on another member's files: the team's exporter ``supervision.py`` (serves
