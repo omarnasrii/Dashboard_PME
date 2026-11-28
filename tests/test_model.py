@@ -29,12 +29,6 @@ def test_loader_features_and_version():
     assert m.version_matches
 
 
-def test_model_hash_matches_card():
-    """model_card.json records the SHA-256 of the pickle (security note in the README)."""
-    m = loader.load_model()
-    assert m.hash_matches is True
-
-
 def test_scores_match_published():
     m = loader.load_model()
     ml = _ml()

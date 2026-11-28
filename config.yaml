@@ -9,6 +9,9 @@ model:
 network:
   link_capacity_mbps: 4.0
   queue_packets: 32
+  packet_bytes: 1200
+  scenario_block_windows: 4
+  scenario_repeats: 2
   availability_loss_max_pct: 50
 alerts:
   utilization_pct:   {warning: 75, critical: 90}

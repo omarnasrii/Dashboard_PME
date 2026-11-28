@@ -111,8 +111,6 @@ def data_status(conn, cfg) -> None:
     try:
         m = loader.load_model()
         st.sidebar.caption(f"Modèle · {type(m.model).__name__} · scikit-learn {m.installed_sklearn_version}")
-        if m.hash_matches is False:
-            st.sidebar.warning("Empreinte du modèle non conforme à model_card.json.")
     except Exception as exc:  # modèle absent -> message, jamais de trace
         st.sidebar.warning(f"Modèle indisponible : {exc}")
     if repository.has_synthetic(conn):

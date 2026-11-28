@@ -7,7 +7,7 @@ import streamlit as st
 
 from src import ui
 from src.analysis import kpis
-from src.model import predict
+from src.model import loader, predict
 
 ui.page_header("Données & limites")
 
@@ -16,6 +16,22 @@ ui.sidebar(conn, cfg, show_partition=False)
 
 cap = cfg["network"]["link_capacity_mbps"]
 queue = cfg["network"]["queue_packets"]
+packet_bytes = cfg["network"]["packet_bytes"]
+block_windows = cfg["network"]["scenario_block_windows"]
+scenario_repeats = cfg["network"]["scenario_repeats"]
+
+# Model facts come from the loaded model, so the text follows the pickle.
+try:
+    _model = loader.load_model()
+    _est = _model.model
+    model_type = type(_est).__name__
+    model_hyper = (
+        f"`n_estimators={_est.n_estimators}`, `max_depth={_est.max_depth}`, "
+        f"`min_samples_leaf={_est.min_samples_leaf}`, `random_state={_est.random_state}`"
+    )
+    model_version = _model.pickle_sklearn_version
+except loader.ModelError:
+    model_type, model_hyper, model_version = "RandomForestRegressor", "hyperparamètres indisponibles", "?"
 
 raw = ui.read_table(conn, "raw_windows")
 ml = ui.read_table(conn, "ml_samples")
@@ -59,10 +75,10 @@ st.markdown(
     f"""
 - Banc d'essai **UDP local sur une seule machine** (client et serveur sur `127.0.0.1`), pas du
   trafic Packet Tracer en direct et pas le réseau de la clinique.
-- Plafond de réponse du serveur : {cap:g} Mbit/s, file d'attente de {queue} paquets, paquets de 1 200 octets.
+- Plafond de réponse du serveur : {cap:g} Mbit/s, file d'attente de {queue} paquets, paquets de {packet_bytes} octets.
 - Campagne : {sessions} sessions × {par_session} fenêtres = {fenetres} fenêtres, environ {duree} minutes au total ({periode}).
 - Un seul flux (hospitalisation vers serveur clinique). Aucune dimension VLAN, service ou par appareil.
-- {scenarios} scénarios : `faible`, `moyen`, `fort` (blocs de 4 fenêtres, répétés deux fois par session).
+- {scenarios} scénarios : `faible`, `moyen`, `fort` (blocs de {block_windows} fenêtres, répétés {scenario_repeats} fois par session).
 """
 )
 
@@ -70,8 +86,7 @@ st.divider()
 st.subheader("Modèle")
 st.markdown(
     f"""
-- RandomForestRegressor de scikit-learn (`n_estimators=100`, `max_depth=None`,
-  `min_samples_leaf=1`, `random_state=42`), sauvegardé avec scikit-learn 1.9.1.
+- {model_type} de scikit-learn ({model_hyper}), sauvegardé avec scikit-learn {model_version}.
 - Cible : débit écho de la fenêtre suivante (Mbit/s).
 - {model_conclusion}
 """

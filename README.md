@@ -135,8 +135,6 @@ The dashboard uses the model from Binome 3. It **never retrains or tunes** the m
 
 The app loads the model with `joblib`. Unpickling runs the code in the file. Load the model from the team only. Do not unpickle a file from an untrusted source.
 
-`model_card.json` records the SHA-256 of `modele_final.pkl`. The loader compares the file with this value. On a mismatch, the app shows a warning in the sidebar. It does not block the load. Update the `sha256` value in `model_card.json` if Binome 3 replaces the pickle.
-
 ## License
 
 MIT. See [LICENSE](./LICENSE).

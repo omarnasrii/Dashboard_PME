@@ -17,18 +17,18 @@ run network tests. Other team members own these tasks. Treat their outputs as in
 
 ### 1.1 Delivered items (real data, use it now)
 
-| Source | Owner | Status |
-|---|---|---|
-| Raw measurements (`mesures_brutes.csv`) | Binome 2 (Zaid Nouali, Mohamed Bouaddi) | **Delivered** |
-| ML dataset (`dataset_ia_clean.csv`) | Binome 2 → Binome 3 | **Delivered** |
-| Trained model (`modele_final.pkl`) + results text | Binome 3 (Ihsan Askour, Malak Bekbichi) | **Delivered** |
+| Source | Status |
+|---|---|
+| Raw measurements (`mesures_brutes.csv`) | **Delivered** |
+| ML dataset (`dataset_ia_clean.csv`) | **Delivered** |
+| Trained model (`modele_final.pkl`) + results text | **Delivered** |
 
 ### 1.2 Items not delivered yet (use clear synthetic placeholders)
 
-| Source | Owner | Status |
-|---|---|---|
-| QoS optimization actions log | Person 1 (Trinome 1, "member 7") | **Not delivered** |
-| Before/after QoS measurements and comparison | Person 2 (Trinome 1, "member 8") | **Not delivered** |
+| Source | Status |
+|---|---|
+| QoS optimization actions log | **Not delivered** |
+| Before/after QoS measurements and comparison | **Not delivered** |
 
 Pages 1 and 2 must use real data from the first day. Pages 4 and 5 depend on the missing
 files. Build them against the contracts in section 7. Use synthetic data. **Label the

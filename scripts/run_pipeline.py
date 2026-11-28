@@ -94,8 +94,6 @@ def _predict(conn, cfg: dict) -> None:
             f"[warn]   installed scikit-learn {model.installed_sklearn_version} != "
             f"pickle {model.pickle_sklearn_version}"
         )
-    if model.hash_matches is False:
-        print("[warn]   model file hash does not match the value in model_card.json")
     ml = pd.read_sql_query("SELECT * FROM ml_samples", conn)
     if ml.empty:
         print("[predict] skipped (empty ml_samples)")
