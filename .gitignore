@@ -1,0 +1,25 @@
+# --- Teammates' source folders: kept on disk, never versioned -------------
+group/
+Livrables_IA/
+
+# --- Python / tooling artefacts -------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.streamlit/
+
+# --- Generated data (rebuildable via scripts) -----------------------------
+data/processed/
+data/sample/
+
+# --- Local environment / secrets ------------------------------------------
+.env
+.env.*
+!.env.example
+opencode.json
+
+# --- OS -------------------------------------------------------------------
+.DS_Store
+Thumbs.db
