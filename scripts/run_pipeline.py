@@ -2,7 +2,7 @@
 
 Run to populate ``data/processed/network.db`` from ``data/raw/`` (or later
 ``data/sample/``), then the dashboard reads from the database.
-See DASHBOARD_AGENT_BRIEF.md sections 8 and 16.
+See docs/DASHBOARD_AGENT_BRIEF.md sections 8 and 16.
 
 Step 1 implements ingestion of the two real CSVs. Later steps extend ``run``.
 """

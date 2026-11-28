@@ -1,7 +1,7 @@
 """Point d'entrée Streamlit : définit la navigation entre les pages.
 
 Pas de page d'accueil. La mise en page vit dans les fichiers de page.
-Voir DASHBOARD_AGENT_BRIEF.md section 9.
+Voir docs/DASHBOARD_AGENT_BRIEF.md section 9.
 """
 
 from __future__ import annotations

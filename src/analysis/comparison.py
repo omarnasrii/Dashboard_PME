@@ -3,7 +3,7 @@
 ``improvement_pct`` est signé de sorte que **positif = mieux**, quelle que soit
 la métrique. Utilise ``comparison_summary.csv`` de la Personne 2 (et ses p-values)
 si fourni ; sinon ne calcule que les moyennes et les écarts relatifs.
-Voir DASHBOARD_AGENT_BRIEF.md section 7.2.
+Voir docs/DASHBOARD_AGENT_BRIEF.md section 7.2.
 """
 
 from __future__ import annotations

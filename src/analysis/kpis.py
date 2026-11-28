@@ -2,7 +2,7 @@
 
 Echo/offered throughput, RTT mean and p95, packet loss, utilization
 (``debit_echo_mbps / link_capacity_mbps * 100``) and **derived** availability.
-See DASHBOARD_AGENT_BRIEF.md sections 6.1 and 6.3.
+See docs/DASHBOARD_AGENT_BRIEF.md sections 6.1 and 6.3.
 """
 
 from __future__ import annotations

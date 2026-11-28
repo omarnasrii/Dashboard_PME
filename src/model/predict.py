@@ -2,7 +2,7 @@
 
 ``predict`` rejects frames that are missing feature columns or that present them
 out of order. ``baseline`` implements the trivial "next = last observed" rule so
-both can be plotted and scored. See DASHBOARD_AGENT_BRIEF.md sections 5.2, 5.4.
+both can be plotted and scored. See docs/DASHBOARD_AGENT_BRIEF.md sections 5.2, 5.4.
 """
 
 from __future__ import annotations

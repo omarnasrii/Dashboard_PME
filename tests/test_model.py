@@ -1,4 +1,4 @@
-"""Model tests. Oracles come from DASHBOARD_AGENT_BRIEF.md sections 4.3 and 5.3."""
+"""Model tests. Oracles come from docs/DASHBOARD_AGENT_BRIEF.md sections 4.3 and 5.3."""
 
 from __future__ import annotations
 

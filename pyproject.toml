@@ -14,8 +14,8 @@ requires-python = ">=3.14"
 # This makes the ``src`` package importable from the pages and the scripts,
 # so no file needs a ``sys.path`` change.
 
-[tool.setuptools]
-packages = ["src", "src.ingest", "src.storage", "src.model", "src.analysis", "src.viz"]
+[tool.setuptools.packages.find]
+include = ["src*"]
 
 [tool.ruff]
 line-length = 120

@@ -2,7 +2,7 @@
 
 Compares the pickle's scikit-learn version with the installed one and exposes
 ``feature_names_in_``. Only the team's own pickle is loaded; never a user upload.
-See DASHBOARD_AGENT_BRIEF.md sections 5.1 and 5.4.
+See docs/DASHBOARD_AGENT_BRIEF.md sections 5.1 and 5.4.
 """
 
 from __future__ import annotations

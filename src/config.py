@@ -1,6 +1,6 @@
 """Configuration loading.
 
-Reads `config.yaml` (see DASHBOARD_AGENT_BRIEF.md section 14) and exposes it to
+Reads `config.yaml` (see docs/DASHBOARD_AGENT_BRIEF.md section 14) and exposes it to
 the rest of the app. No constant should be hard-coded elsewhere.
 """
 

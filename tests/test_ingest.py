@@ -1,4 +1,4 @@
-"""Ingestion tests. Oracles come from DASHBOARD_AGENT_BRIEF.md section 15."""
+"""Ingestion tests. Oracles come from docs/DASHBOARD_AGENT_BRIEF.md section 15."""
 
 from __future__ import annotations
 

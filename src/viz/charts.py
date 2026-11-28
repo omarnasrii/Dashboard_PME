@@ -1,5 +1,5 @@
 """Générateurs de graphiques Plotly. Les données sont préparées dans ``src/analysis``.
-Voir DASHBOARD_AGENT_BRIEF.md section 9.
+Voir docs/DASHBOARD_AGENT_BRIEF.md section 9.
 """
 
 from __future__ import annotations

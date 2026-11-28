@@ -5,7 +5,7 @@ depends on another member's files: the team's exporter ``supervision.py`` (serve
 ``/metrics`` on ``127.0.0.1:9108``) plus ``prometheus.yml`` (scrape on
 ``127.0.0.1:9091``), both under ``group/01. Methode1_collecte_clinique/``.
 
-Do not build this until everything else works. See DASHBOARD_AGENT_BRIEF.md section 11.
+Do not build this until everything else works. See docs/DASHBOARD_AGENT_BRIEF.md section 11.
 
 Caveats to handle when implemented: a 1 s scrape of ~1.3 s-spaced windows repeats
 values (de-duplicate by change), a live prediction needs three consecutive distinct

@@ -6,7 +6,7 @@
 - the predictions of the AI model (`modele_final.pkl`),
 - the QoS optimization actions.
 
-The full specification is in [`DASHBOARD_AGENT_BRIEF.md`](./DASHBOARD_AGENT_BRIEF.md).
+The full specification is in [`docs/DASHBOARD_AGENT_BRIEF.md`](./docs/DASHBOARD_AGENT_BRIEF.md).
 
 ## Status
 
@@ -56,6 +56,7 @@ ruff check .
 ├── requirements.lock.txt
 ├── config.yaml
 ├── .github/workflows/  # ci.yml: lint and test
+├── docs/               # DASHBOARD_AGENT_BRIEF.md (the specification)
 ├── app/                # Streamlit multipage app (layout only)
 │   ├── main.py
 │   └── pages/          # 1_Overview.py ... 6_Data_and_Limitations.py

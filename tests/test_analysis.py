@@ -1,4 +1,4 @@
-"""Analysis tests. Oracles from DASHBOARD_AGENT_BRIEF.md sections 6 and 15."""
+"""Analysis tests. Oracles from docs/DASHBOARD_AGENT_BRIEF.md sections 6 and 15."""
 
 from __future__ import annotations
 

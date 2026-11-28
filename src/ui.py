@@ -1,7 +1,7 @@
 """Helpers d'interface Streamlit partagés : configuration, barre latérale, formatage.
 
 Les fichiers de page ne contiennent que la mise en page.
-Voir DASHBOARD_AGENT_BRIEF.md section 9.
+Voir docs/DASHBOARD_AGENT_BRIEF.md section 9.
 """
 
 from __future__ import annotations

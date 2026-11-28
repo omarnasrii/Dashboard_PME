@@ -1,6 +1,6 @@
 """SQLite access: connection, schema creation, idempotent upserts, ingest log.
 
-Uses the Python standard library ``sqlite3`` (see DASHBOARD_AGENT_BRIEF.md section 8).
+Uses the Python standard library ``sqlite3`` (see docs/DASHBOARD_AGENT_BRIEF.md section 8).
 Idempotency comes from a natural primary key per table plus ``INSERT OR REPLACE``,
 so running the pipeline twice never duplicates rows.
 """

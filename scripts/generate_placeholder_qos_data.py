@@ -4,7 +4,7 @@ Writes ``data/sample/optimization_actions.csv`` (Person 1, brief 7.1) and
 ``data/sample/measurements_qos.csv`` (Person 2, brief 7.2) with a fixed seed.
 "After" QoS is modestly better than "before" in ``moyen``/``fort``. Every row is
 flagged synthetic on ingest; real files in ``data/raw/`` take precedence.
-See DASHBOARD_AGENT_BRIEF.md section 7.3.
+See docs/DASHBOARD_AGENT_BRIEF.md section 7.3.
 """
 
 from __future__ import annotations
