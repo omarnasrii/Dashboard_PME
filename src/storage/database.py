@@ -133,10 +133,15 @@ CREATE TABLE IF NOT EXISTS ingest_log (
 
 
 def connect(db_path: str | Path) -> sqlite3.Connection:
-    """Open (creating parent dirs and the file) a SQLite connection."""
+    """Open (creating parent dirs and the file) a SQLite connection.
+
+    ``check_same_thread=False``: Streamlit reruns each script in a different
+    thread, and the cached connection is shared across those reruns. sqlite3's
+    module-level serialization (``sqlite3.threadsafety``) keeps this safe.
+    """
     path = Path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
