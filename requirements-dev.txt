@@ -1,0 +1,4 @@
+# Development and test dependencies.
+# Install this file to run the tests.
+-r requirements.txt
+pytest

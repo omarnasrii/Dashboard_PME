@@ -1,7 +1,7 @@
-# See DASHBOARD_AGENT_BRIEF.md sections 5.1 and 12.
-# scikit-learn MUST stay pinned to 1.9.1: modele_final.pkl was saved with it.
-# Freeze the remaining versions with `pip freeze > requirements.lock.txt` once
-# the environment is validated, then pin them here.
+# Runtime dependencies. See DASHBOARD_AGENT_BRIEF.md sections 5.1 and 12.
+# Keep scikit-learn pinned to 1.9.1. The model pickle was saved with this version.
+# For development tools, see requirements-dev.txt.
+# For an exact set of versions, see requirements.lock.txt.
 pandas
 numpy
 scikit-learn==1.9.1
@@ -9,5 +9,4 @@ joblib
 streamlit
 plotly
 pyyaml
-pytest
 requests

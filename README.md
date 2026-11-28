@@ -32,7 +32,7 @@ The Streamlit app shows the results.
 
 ```bash
 uv venv --python 3.14 .venv && source .venv/bin/activate
-uv pip install -r requirements.txt
+uv pip install -r requirements-dev.txt
 
 python scripts/generate_placeholder_qos_data.py   # until Person 1/2 deliver
 python scripts/run_pipeline.py
@@ -40,12 +40,17 @@ streamlit run app/main.py
 pytest -q
 ```
 
+**Note.** If `data/raw/` has no Person 1 or Person 2 files, run `python scripts/generate_placeholder_qos_data.py` first. This step writes synthetic files to `data/sample/`. If you skip this step, the pipeline still runs. Pages 4 and 5 show a "no data" message.
+
 ## Repository layout
 
 ```
 .
 ├── README.md
+├── LICENSE
 ├── requirements.txt
+├── requirements-dev.txt
+├── requirements.lock.txt
 ├── config.yaml
 ├── app/                # Streamlit multipage app (layout only)
 │   ├── main.py
@@ -75,12 +80,15 @@ You must use **Python 3.14**. This version matches the team environment. The pac
 ```bash
 uv venv --python 3.14 .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-uv pip install -r requirements.txt
+uv pip install -r requirements-dev.txt   # runtime dependencies plus pytest
 
 python scripts/generate_placeholder_qos_data.py   # until Person 1/2 deliver
 python scripts/run_pipeline.py
 streamlit run app/main.py
 ```
+
+For a runtime-only environment, install `requirements.txt`.
+For the exact versions of the validated environment, install `requirements.lock.txt`.
 
 ## Data contracts
 
@@ -109,3 +117,11 @@ The dashboard uses the model from Binome 3. It **never retrains or tunes** the m
 | entrainement | 84 | 0.308 | 0.420 | 0.569 |
 | validation | 21 | 0.645 | 0.848 | 0.290 |
 | test | 21 | 0.809 | 1.120 | 0.468 |
+
+## Security
+
+The app loads the model with `joblib`. Unpickling runs the code in the file. Load the model from the team only. Do not unpickle a file from an untrusted source.
+
+## License
+
+MIT. See [LICENSE](./LICENSE).
