@@ -19,4 +19,4 @@ prometheus:
   url: http://127.0.0.1:9091
 dashboard:
   refresh_seconds: 30
-  language: en
+  language: fr

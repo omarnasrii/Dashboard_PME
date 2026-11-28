@@ -1,4 +1,4 @@
-"""Page 1: Overview (real data). Layout only. See DASHBOARD_AGENT_BRIEF.md page 1."""
+"""Page 1 : Vue d'ensemble (données réelles). Mise en page uniquement."""
 
 from __future__ import annotations
 
@@ -13,37 +13,47 @@ from src import ui
 from src.analysis import kpis
 from src.viz import charts
 
-ui.page_setup()
-ui.page_header("Overview")
+ui.page_header("Vue d'ensemble")
 
 conn, cfg = ui.get_context()
 sessions, scenarios, _ = ui.sidebar(conn, cfg, show_partition=False)
 raw = ui.read_table(conn, "raw_windows")
 if raw.empty:
-    st.info("No data. Run `python scripts/run_pipeline.py`.")
+    st.info("Aucune donnée. Lancez `python scripts/run_pipeline.py`.")
     st.stop()
 
 sel = raw[raw["run_id"].isin(sessions) & raw["scenario"].isin(scenarios)]
 if sel.empty:
-    st.warning("No windows for this selection.")
+    st.warning("Aucune fenêtre pour cette sélection.")
     st.stop()
 
 cards = kpis.kpi_cards(sel, cfg)
 top = st.columns(4)
-top[0].metric("Echo throughput (Mbit/s)", f"{cards['debit_echo_mbps']:.3f}", help="Mean echo throughput of the selection")
-top[1].metric("Offered (Mbit/s)", f"{cards['debit_offert_mbps']:.3f}", help="Mean offered load")
-top[2].metric("Utilization (%)", f"{cards['utilization_pct']:.1f}", help="Echo throughput / 4 Mbit/s link cap")
-top[3].metric("Availability % (derived)", f"{cards['availability_pct']:.1f}", help="Share of windows with loss under 50%")
+top[0].metric("Débit écho (Mbit/s)", f"{cards['debit_echo_mbps']:.3f}", help="Débit écho moyen de la sélection")
+top[1].metric("Débit offert (Mbit/s)", f"{cards['debit_offert_mbps']:.3f}", help="Charge offerte moyenne")
+top[2].metric("Utilisation (%)", f"{cards['utilization_pct']:.1f}", help="Débit écho / plafond de 4 Mbit/s")
+top[3].metric("Disponibilité % (dérivée)", f"{cards['availability_pct']:.1f}", help="Part des fenêtres avec pertes sous 50 %")
 mid = st.columns(3)
-mid[0].metric("RTT mean (ms)", f"{cards['rtt_moyen_ms']:.3f}")
+mid[0].metric("RTT moyen (ms)", f"{cards['rtt_moyen_ms']:.3f}")
 mid[1].metric("RTT p95 (ms)", f"{cards['rtt_p95_ms']:.3f}")
-mid[2].metric("Packet loss (%)", f"{cards['perte_echo_pct']:.3f}")
+mid[2].metric("Pertes (%)", f"{cards['perte_echo_pct']:.3f}")
 
 st.divider()
 st.plotly_chart(charts.throughput_timeseries(sel, cfg["network"]["link_capacity_mbps"]), width="stretch")
-log_rtt = st.toggle("RTT log scale", value=False)
+log_rtt = st.toggle("Échelle log pour le RTT", value=False)
 st.plotly_chart(charts.rtt_loss_timeseries(sel, log_rtt=log_rtt), width="stretch")
 
-st.subheader("Scenario medians")
-st.dataframe(ui.format_table(kpis.scenario_summary(raw[raw["scenario"].isin(scenarios)]).reset_index()), width="stretch", hide_index=True)
-st.caption("Availability is derived (share of windows with loss under 50%).")
+st.subheader("Médianes par scénario")
+summary = kpis.scenario_summary(raw[raw["scenario"].isin(scenarios)]).reset_index()
+summary = summary.rename(
+    columns={
+        "scenario": "Scénario",
+        "fenetres": "Fenêtres",
+        "debit_offert_median": "Débit offert médian",
+        "debit_echo_median": "Débit écho médian",
+        "rtt_moyen_median": "RTT moyen médian",
+        "perte_median": "Pertes médianes",
+    }
+)
+st.dataframe(ui.format_table(summary), width="stretch", hide_index=True)
+st.caption("La disponibilité est dérivée (part des fenêtres avec pertes sous 50 %).")

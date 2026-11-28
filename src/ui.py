@@ -1,6 +1,7 @@
-"""Shared Streamlit UI helpers: page setup, sidebar, data status, formatting.
+"""Helpers d'interface Streamlit partagés : configuration, barre latérale, formatage.
 
-Keeps page files thin (layout only). See DASHBOARD_AGENT_BRIEF.md section 9.
+Les fichiers de page ne contiennent que la mise en page.
+Voir DASHBOARD_AGENT_BRIEF.md section 9.
 """
 
 from __future__ import annotations
@@ -20,12 +21,17 @@ from src.config import load_config
 from src.model import loader
 from src.storage import database, repository
 
+APP_TITLE = "Tableau de bord réseau · Projet INDIA"
+
 SCENARIOS = ["faible", "moyen", "fort"]
 PARTITIONS = ["entrainement", "validation", "test"]
-SYNTHETIC_BANNER = "SYNTHETIC DEMO DATA, not measured. Replace with Person 1 / Person 2 deliverables."
+PARTITION_LABELS = {"entrainement": "Entraînement", "validation": "Validation", "test": "Test"}
+SYNTHETIC_BANNER = (
+    "DONNÉES DE DÉMONSTRATION SYNTHÉTIQUES, non mesurées. "
+    "À remplacer par les livrables de la Personne 1 / Personne 2."
+)
 
-# Deliberately minimal: no gradient banners, no floating cards. Spacing and
-# dividers carry the layout instead (see the app style notes in the README).
+# Volontairement minimal : pas de bannière en dégradé ni de cartes flottantes.
 _CSS = """
 <style>
   #MainMenu, footer, [data-testid="stToolbar"] {display: none !important;}
@@ -37,20 +43,20 @@ _CSS = """
 """
 
 
-def page_setup(title: str = "Monitoring & Decision Support") -> None:
-    """Configure the page (must run first) and inject the shared CSS."""
-    st.set_page_config(page_title=title, layout="wide")
+def configure() -> None:
+    """À appeler une fois dans le script d'entrée, avant la navigation."""
+    st.set_page_config(page_title=APP_TITLE, layout="wide")
     st.markdown(_CSS, unsafe_allow_html=True)
 
 
 def page_header(title: str) -> None:
-    """Page title. One heading, nothing stacked over it."""
+    """Titre de page. Un seul titre, rien empilé au-dessus."""
     st.title(title)
 
 
 @st.cache_resource
 def get_context():
-    """Open the database once per server process. Returns ``(conn, cfg)``."""
+    """Ouvre la base une fois par processus serveur. Renvoie ``(conn, cfg)``."""
     cfg = load_config()
     conn = database.connect(ROOT / cfg["data"]["database"])
     database.create_schema(conn)
@@ -65,7 +71,7 @@ def read_table(conn, table: str) -> pd.DataFrame:
 
 
 def session_labels(raw: pd.DataFrame) -> dict[str, str]:
-    """Map run_id -> 'Session N', ordered by first timestamp (brief section 9)."""
+    """Associe run_id -> 'Session N', trié par premier horodatage (section 9)."""
     if raw.empty:
         return {}
     order = raw.groupby("run_id")["debut_utc"].min().sort_values().index.tolist()
@@ -73,36 +79,38 @@ def session_labels(raw: pd.DataFrame) -> dict[str, str]:
 
 
 def sidebar(conn, cfg, show_partition: bool = True):
-    """Render the shared sidebar; return (sessions, scenarios, partitions)."""
-    st.sidebar.subheader("Filters")
+    """Barre latérale partagée ; renvoie (sessions, scénarios, partitions)."""
+    st.sidebar.subheader("Filtres")
     raw = read_table(conn, "raw_windows")
     labels = session_labels(raw)
     sessions = st.sidebar.multiselect(
         "Session", list(labels), format_func=lambda r: labels.get(r, r), default=list(labels)
     )
-    scenarios = st.sidebar.multiselect("Scenario", SCENARIOS, default=SCENARIOS)
+    scenarios = st.sidebar.multiselect("Scénario", SCENARIOS, default=SCENARIOS)
     partitions = None
     if show_partition:
-        partitions = st.sidebar.multiselect("Partition", PARTITIONS, default=PARTITIONS)
+        partitions = st.sidebar.multiselect(
+            "Partition", PARTITIONS, format_func=lambda p: PARTITION_LABELS.get(p, p), default=PARTITIONS
+        )
     data_status(conn, cfg)
     return sessions, scenarios, partitions
 
 
 def data_status(conn, cfg) -> None:
     st.sidebar.divider()
-    st.sidebar.subheader("Data status")
+    st.sidebar.subheader("État des données")
     for table, n in repository.table_counts(conn).items():
         st.sidebar.markdown(f"`{table}` · **{n}**")
     last = repository.last_ingest(conn)
     if last:
-        st.sidebar.caption(f"Last ingest · {last['ran_at']}")
+        st.sidebar.caption(f"Dernier import · {last['ran_at']}")
     try:
         m = loader.load_model()
-        st.sidebar.caption(f"Model · {type(m.model).__name__} · scikit-learn {m.installed_sklearn_version}")
-    except Exception as exc:  # model missing -> message, never a traceback
-        st.sidebar.warning(f"Model unavailable: {exc}")
+        st.sidebar.caption(f"Modèle · {type(m.model).__name__} · scikit-learn {m.installed_sklearn_version}")
+    except Exception as exc:  # modèle absent -> message, jamais de trace
+        st.sidebar.warning(f"Modèle indisponible : {exc}")
     if repository.has_synthetic(conn):
-        st.sidebar.warning("Synthetic data present")
+        st.sidebar.warning("Données synthétiques présentes")
 
 
 def synthetic_banner(conn) -> None:
@@ -111,7 +119,7 @@ def synthetic_banner(conn) -> None:
 
 
 def round_half_up(value: float, ndigits: int = 3) -> float:
-    """Round half away from zero, so medians match ``resultats.md`` (70.4325 -> 70.433)."""
+    """Arrondi demi-vers-le-haut, pour que les médianes collent à ``resultats.md``."""
     if value is None or pd.isna(value):
         return value
     quantum = Decimal(1).scaleb(-ndigits)

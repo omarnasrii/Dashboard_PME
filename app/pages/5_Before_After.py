@@ -1,6 +1,4 @@
-"""Page 5: Before / After (synthetic until Person 2 delivers). Layout only.
-See DASHBOARD_AGENT_BRIEF.md page 5 and section 7.2.
-"""
+"""Page 5 : Avant / Après (synthétique tant que la Personne 2 n'a pas livré)."""
 
 from __future__ import annotations
 
@@ -16,27 +14,25 @@ from src import schemas, ui
 from src.analysis import comparison
 from src.viz import charts
 
-ui.page_setup()
-ui.page_header("Before / After")
+ui.page_header("Avant / Après")
 
 conn, cfg = ui.get_context()
 ui.sidebar(conn, cfg, show_partition=False)
 ui.synthetic_banner(conn)
 
-# --- STUB NOTICE: this page is fed by Person 2's deliverable ---
 st.info(
-    "Pending Person 2. Real `data/raw/measurements_qos.csv` and an optional "
-    "`comparison_summary.csv` with p-values will replace the synthetic numbers "
-    "on the next pipeline run."
+    "En attente de la Personne 2. Les vrais fichiers `data/raw/measurements_qos.csv` et, "
+    "en option, `comparison_summary.csv` (avec les p-values) remplaceront les valeurs "
+    "synthétiques au prochain lancement du pipeline."
 )
 
 summary = ui.read_table(conn, "comparison_summary")
 if summary.empty:
-    st.info("No comparison data. Run `python scripts/generate_placeholder_qos_data.py` then `python scripts/run_pipeline.py`.")
+    st.info("Aucune donnée de comparaison. Lancez `python scripts/generate_placeholder_qos_data.py` puis `python scripts/run_pipeline.py`.")
     st.stop()
 
 if not comparison.has_pvalues(summary):
-    st.caption("Indicative only, no significance test. Person 2's comparison_summary.csv with p_value will be shown verbatim when it exists.")
+    st.caption("Indicatif uniquement, aucun test de significativité. Le `comparison_summary.csv` de la Personne 2 (avec `p_value`) sera affiché tel quel lorsqu'il existera.")
 
 for metric in schemas.CANONICAL_QOS_METRICS:
     if metric not in set(summary["metric"]):
@@ -50,5 +46,17 @@ for metric in schemas.CANONICAL_QOS_METRICS:
         if pd.notna(row["before_mean"]) and row["before_mean"]:
             st.write("• " + comparison.headline(row["scenario"], metric, row["before_mean"], row["after_mean"]))
 
-st.subheader("Summary")
-st.dataframe(ui.format_table(summary), width="stretch", hide_index=True)
+st.subheader("Résumé")
+table = summary.copy()
+table["metric"] = table["metric"].map(comparison.LABELS).fillna(table["metric"])
+table = table.rename(
+    columns={
+        "scenario": "Scénario",
+        "metric": "Métrique",
+        "before_mean": "Avant (moy.)",
+        "after_mean": "Après (moy.)",
+        "improvement_pct": "Amélioration (%)",
+        "p_value": "p-value",
+    }
+)
+st.dataframe(ui.format_table(table), width="stretch", hide_index=True)
