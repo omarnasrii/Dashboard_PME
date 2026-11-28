@@ -13,9 +13,10 @@ from src import ui
 from src.model import predict
 from src.viz import charts
 
-conn, cfg = ui.get_context()
-st.title("2 · Predictions")
+ui.page_setup()
+ui.page_header("🤖 Predictions", "Next-window echo throughput · Random Forest vs persistence baseline")
 
+conn, cfg = ui.get_context()
 sessions, scenarios, partitions = ui.sidebar(conn, cfg, show_partition=True)
 ml = ui.read_table(conn, "ml_samples")
 if ml.empty:
@@ -23,7 +24,7 @@ if ml.empty:
     st.stop()
 
 st.subheader("Model vs persistence baseline (published partitions)")
-st.dataframe(ui.format_table(predict.partition_scores(ml)), width="stretch")
+st.dataframe(ui.format_table(predict.partition_scores(ml)), width="stretch", hide_index=True)
 st.error(
     "The Random Forest **does not beat** the trivial persistence baseline on validation or test. "
     "The training partition is **in-sample** (scored on the same data it learned from). "
@@ -47,6 +48,7 @@ if not flagged.empty:
             flagged[["run_id", "fenetre", "target_scenario", "target_debut_utc", "rf_prediction", "baseline_prediction", "target_actual"]]
         ),
         width="stretch",
+        hide_index=True,
     )
 
 st.subheader("Residuals")

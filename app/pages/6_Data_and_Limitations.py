@@ -14,9 +14,10 @@ import streamlit as st
 
 from src import ui
 
-conn, cfg = ui.get_context()
-st.title("6 · Data & Limitations")
+ui.page_setup()
+ui.page_header("📄 Data & Limitations", "How the data was produced, what the model is, and what it cannot say")
 
+conn, cfg = ui.get_context()
 ui.sidebar(conn, cfg, show_partition=False)
 
 st.subheader("Measurement setup")
@@ -31,6 +32,7 @@ st.markdown(
 """
 )
 
+st.divider()
 st.subheader("Model")
 st.markdown(
     """
@@ -43,6 +45,7 @@ st.markdown(
 """
 )
 
+st.divider()
 st.subheader("Limitations")
 st.markdown(
     """
@@ -58,6 +61,7 @@ st.markdown(
 """
 )
 
+st.divider()
 st.subheader("Data lineage")
 lineage = pd.DataFrame(
     [

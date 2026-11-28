@@ -12,9 +12,10 @@ import streamlit as st
 from src import ui
 from src.analysis import alerts
 
-conn, cfg = ui.get_context()
-st.title("3 · Alerts")
+ui.page_setup()
+ui.page_header("🚨 Alerts", "Rule-based alerts on actual metrics and predicted utilization")
 
+conn, cfg = ui.get_context()
 sessions, scenarios, _ = ui.sidebar(conn, cfg, show_partition=False)
 raw = ui.read_table(conn, "raw_windows")
 ml = ui.read_table(conn, "ml_samples")
@@ -26,17 +27,20 @@ df = alerts.evaluate_alerts(raw, ml, cfg)
 df = df[df["run_id"].isin(sessions) & df["scenario"].isin(scenarios)]
 
 counts = alerts.severity_counts(df)
-c1, c2 = st.columns(2)
-c1.metric("Critical", counts["critical"])
-c2.metric("Warning", counts["warning"])
+c = st.columns(2)
+c[0].metric("Critical", counts["critical"])
+c[1].metric("Warning", counts["warning"])
 
-st.subheader("Rules (from config.yaml)")
-st.json(cfg["alerts"])
-st.caption("Heuristics derived from three scenario types; not validated service-level targets. Thresholds are editable in `config.yaml`.")
-
-st.subheader(f"Alerts ({len(df)})")
-if df.empty:
-    st.success("No alerts for this selection.")
-else:
+st.divider()
+left, right = st.columns([2, 1])
+with left:
+    st.subheader(f"Alerts ({len(df)})")
     st.caption("`source` = **actual** reading vs **predicted** utilization.")
-    st.dataframe(ui.format_table(df), width="stretch")
+    if df.empty:
+        st.success("No alerts for this selection.")
+    else:
+        st.dataframe(ui.format_table(df), width="stretch", hide_index=True)
+with right:
+    st.subheader("Rules (`config.yaml`)")
+    st.json(cfg["alerts"])
+    st.caption("Heuristics derived from three scenario types; not validated service-level targets.")

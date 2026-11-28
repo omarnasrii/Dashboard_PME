@@ -16,9 +16,10 @@ from src import schemas, ui
 from src.analysis import comparison
 from src.viz import charts
 
-conn, cfg = ui.get_context()
-st.title("5 · Before / After")
+ui.page_setup()
+ui.page_header("⚖️ Before / After", "QoS impact per scenario · before (no QoS) vs after")
 
+conn, cfg = ui.get_context()
 ui.sidebar(conn, cfg, show_partition=False)
 ui.synthetic_banner(conn)
 

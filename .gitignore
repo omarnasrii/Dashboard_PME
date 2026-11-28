@@ -8,7 +8,6 @@ venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.streamlit/
 
 # --- Generated data (rebuildable via scripts) -----------------------------
 data/processed/
@@ -19,6 +18,9 @@ data/sample/
 .env.*
 !.env.example
 opencode.json
+
+# Streamlit: commit the theme config, ignore secrets
+.streamlit/secrets.toml
 
 # --- OS -------------------------------------------------------------------
 .DS_Store
