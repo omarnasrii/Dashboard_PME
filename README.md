@@ -35,37 +35,6 @@ streamlit run app/main.py
 pytest -q
 ```
 
-## ⚠️ Do not modify teammate deliverables
-
-**Rule: `group/` and `Livrables_IA/` hold other teammates' work. They are
-READ-ONLY — never edit, move, rename, delete or overwrite anything in them.**
-
-The dashboard consumes **copies**. Per brief section 3, the delivered files were
-copied into the project; the originals stay exactly where their owners put them:
-
-| Teammate source (read-only) | Copied to (dashboard) |
-|---|---|
-| `group/01. Methode1_collecte_clinique/campagne_reference/mesures_brutes.csv` | `data/raw/mesures_brutes.csv` |
-| `group/99. AI_next_group/dataset_ia_clean.csv` | `data/raw/dataset_ia_clean.csv` |
-| `group/01. Methode1_collecte_clinique/campagne_reference/resultats.md` | `data/reference/resultats.md` |
-| `group/01. Methode1_collecte_clinique/campagne_reference/protocole.txt` | `data/reference/protocole.txt` |
-| `Livrables_IA/modele/modele_final.pkl` | `models/modele_final.pkl` |
-| `Livrables_IA/resultats/resultats generale.txt` | `models/resultats_generale.txt` |
-
-The copies under `data/` and `models/` are themselves **read-only** (mode `444`)
-so they cannot be edited by accident — they are verbatim mirrors of the
-teammates' files and must stay that way.
-
-To refresh a copy when a teammate publishes a new version, make it writable
-first, then overwrite it:
-
-```bash
-chmod u+w data/raw/mesures_brutes.csv
-cp "group/01. Methode1_collecte_clinique/campagne_reference/mesures_brutes.csv" data/raw/mesures_brutes.csv
-chmod 444 data/raw/mesures_brutes.csv
-```
-
-Never edit the original under `group/` or `Livrables_IA/`.
 
 ## Repository layout
 
