@@ -8,7 +8,7 @@ so running the pipeline twice never duplicates rows.
 from __future__ import annotations
 
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -135,9 +135,10 @@ CREATE TABLE IF NOT EXISTS ingest_log (
 def connect(db_path: str | Path) -> sqlite3.Connection:
     """Open (creating parent dirs and the file) a SQLite connection.
 
-    ``check_same_thread=False``: Streamlit reruns each script in a different
-    thread, and the cached connection is shared across those reruns. sqlite3's
-    module-level serialization (``sqlite3.threadsafety``) keeps this safe.
+    ``check_same_thread=False``: Streamlit reruns a page in a different thread
+    than the one that created the connection. The connection is stored per
+    session (see ``src.ui.get_context``), so it is never used by two threads at
+    the same time. Do not share one connection between threads concurrently.
     """
     path = Path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -162,6 +163,7 @@ def upsert_dataframe(conn: sqlite3.Connection, table: str, df: pd.DataFrame) -> 
         return 0
     cols = list(df.columns)
     placeholders = ", ".join("?" * len(cols))
+    # Table and column names come from internal schemas only, never from user input.
     sql = f'INSERT OR REPLACE INTO "{table}" ({", ".join(cols)}) VALUES ({placeholders})'
     # Convert NaN/NaT to None so sqlite stores real NULLs.
     records = df.astype(object).where(pd.notna(df), None).values.tolist()
@@ -193,6 +195,6 @@ def log_ingest(
     conn.execute(
         "INSERT INTO ingest_log (source_file, rows_loaded, rows_rejected, ran_at)"
         " VALUES (?, ?, ?, ?)",
-        (source_file, rows_loaded, rows_rejected, datetime.now(timezone.utc).isoformat()),
+        (source_file, rows_loaded, rows_rejected, datetime.now(UTC).isoformat()),
     )
     conn.commit()

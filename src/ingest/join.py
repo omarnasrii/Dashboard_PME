@@ -22,9 +22,9 @@ def join_ml_samples(raw: pd.DataFrame, ml: pd.DataFrame) -> pd.DataFrame:
     # so the merge cannot create _x/_y suffix collisions.
     ml = ml.drop(columns=[c for c in _ADDED if c in ml.columns])
 
-    current = raw[_RAW_KEYS + ["debut_utc", "scenario"]]
+    current = raw[[*_RAW_KEYS, "debut_utc", "scenario"]]
 
-    target = raw[_RAW_KEYS + ["debut_utc", "scenario"]].copy()
+    target = raw[[*_RAW_KEYS, "debut_utc", "scenario"]].copy()
     target["fenetre"] = target["fenetre"] - 1  # sample t is predicted from row t+1
     target = target.rename(
         columns={"debut_utc": "target_debut_utc", "scenario": "target_scenario"}

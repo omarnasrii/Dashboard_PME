@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from scripts import generate_placeholder_qos_data as gen
+from scripts import run_pipeline
 from src import schemas
 from src.analysis import comparison
 from src.config import load_config
 from src.ingest import csv_loader
 from src.storage import database, repository
-from scripts import generate_placeholder_qos_data as gen
-from scripts import run_pipeline
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"

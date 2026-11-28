@@ -6,20 +6,18 @@ Voir DASHBOARD_AGENT_BRIEF.md section 9.
 
 from __future__ import annotations
 
-import sys
+import sqlite3
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
 from src.config import load_config
 from src.model import loader
 from src.storage import database, repository
+
+ROOT = Path(__file__).resolve().parents[1]
 
 APP_TITLE = "Tableau de bord réseau · Projet INDIA"
 
@@ -54,19 +52,25 @@ def page_header(title: str) -> None:
     st.title(title)
 
 
-@st.cache_resource
 def get_context():
-    """Ouvre la base une fois par processus serveur. Renvoie ``(conn, cfg)``."""
+    """Return ``(conn, cfg)`` for this browser session.
+
+    Each session opens its own SQLite connection. This avoids sharing one
+    connection across concurrent sessions.
+    """
     cfg = load_config()
-    conn = database.connect(ROOT / cfg["data"]["database"])
-    database.create_schema(conn)
-    return conn, cfg
+    if "db_conn" not in st.session_state:
+        conn = database.connect(ROOT / cfg["data"]["database"])
+        database.create_schema(conn)
+        st.session_state["db_conn"] = conn
+    return st.session_state["db_conn"], cfg
 
 
 def read_table(conn, table: str) -> pd.DataFrame:
+    """Read a whole table. A missing table returns an empty frame."""
     try:
         return pd.read_sql_query(f'SELECT * FROM "{table}"', conn)
-    except Exception:
+    except sqlite3.OperationalError:
         return pd.DataFrame()
 
 
@@ -107,6 +111,8 @@ def data_status(conn, cfg) -> None:
     try:
         m = loader.load_model()
         st.sidebar.caption(f"Modèle · {type(m.model).__name__} · scikit-learn {m.installed_sklearn_version}")
+        if m.hash_matches is False:
+            st.sidebar.warning("Empreinte du modèle non conforme à model_card.json.")
     except Exception as exc:  # modèle absent -> message, jamais de trace
         st.sidebar.warning(f"Modèle indisponible : {exc}")
     if repository.has_synthetic(conn):

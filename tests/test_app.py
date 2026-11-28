@@ -31,20 +31,74 @@ def test_page_runs_without_exception(page):
     assert not at.exception
 
 
-def test_connection_usable_across_threads(tmp_path):
-    """Streamlit reruns scripts in different threads; the cached connection must survive that."""
-    conn = database.connect(tmp_path / "network.db")
+def _banner_app(db: Path) -> str:
+    """A tiny Streamlit script that calls the synthetic banner on a given database."""
+    return f"""
+from src import ui
+from src.storage import database
+
+conn = database.connect({str(db)!r})
+ui.synthetic_banner(conn)
+"""
+
+
+def test_synthetic_banner_shown_when_data_is_flagged(tmp_path):
+    """A synthetic row must raise the banner (brief section 7.3)."""
+    db = tmp_path / "network.db"
+    conn = database.connect(db)
     database.create_schema(conn)
-    errors = {}
-
-    def work():
-        try:
-            repository.table_counts(conn)
-        except Exception as exc:  # noqa: BLE001
-            errors["exc"] = exc
-
-    thread = threading.Thread(target=work)
-    thread.start()
-    thread.join()
-    assert not errors, errors
+    conn.execute("INSERT INTO optimization_actions (is_synthetic) VALUES (1)")
+    conn.commit()
     conn.close()
+
+    at = AppTest.from_string(_banner_app(db)).run()
+    assert not at.exception
+    assert any("DONNÉES DE DÉMONSTRATION" in w.value for w in at.warning)
+
+
+def test_no_banner_without_synthetic_rows(tmp_path):
+    """Real data must not raise the banner."""
+    db = tmp_path / "network.db"
+    conn = database.connect(db)
+    database.create_schema(conn)
+    conn.close()
+
+    at = AppTest.from_string(_banner_app(db)).run()
+    assert not at.exception
+    assert not at.warning
+
+
+def test_session_connections_are_independent(tmp_path):
+    """Each Streamlit session opens its own connection and they run in parallel.
+
+    One connection must not be shared between threads at the same time.
+    """
+    db = tmp_path / "network.db"
+    setup = database.connect(db)
+    database.create_schema(setup)
+    setup.close()
+
+    n_threads, loops = 4, 10
+    errors: list[Exception] = []
+
+    def work(worker: int):
+        conn = database.connect(db)  # one connection per session
+        try:
+            for _ in range(loops):
+                repository.table_counts(conn)
+                database.log_ingest(conn, f"worker-{worker}", 1, 0)
+        except Exception as exc:
+            errors.append(exc)
+        finally:
+            conn.close()
+
+    threads = [threading.Thread(target=work, args=(i,)) for i in range(n_threads)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert not errors, errors
+    check = database.connect(db)
+    assert repository.table_counts(check)["ingest_log"] == n_threads * loops
+    check.close()

@@ -2,6 +2,7 @@
   "model_type": "RandomForestRegressor",
   "library": "scikit-learn",
   "library_version": "1.9.1",
+  "sha256": "00cdf686a3b45fd1cf4dd596164ffca2a10ba059ed54b8e40b4e8b1ecae5c0b7",
   "target": "cible_debit_echo_t_plus_1_mbps",
   "target_description": "Echo throughput of the next window, in Mbit/s (not a percentage, not a saturation probability)",
   "n_features": 18,

@@ -9,18 +9,15 @@ See DASHBOARD_AGENT_BRIEF.md section 7.3.
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
 from src import schemas
 from src.config import load_config
+
+ROOT = Path(__file__).resolve().parents[1]
 
 SEED = 42
 WINDOWS_PER_BLOCK = 6

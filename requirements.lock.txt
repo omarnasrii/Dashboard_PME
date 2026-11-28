@@ -1,5 +1,5 @@
 # Exact versions from the validated environment (Python 3.14).
-# Regenerate with: uv pip freeze --python .venv/bin/python > requirements.lock.txt
+# Regenerate with: uv pip freeze --python .venv/bin/python --exclude-editable > requirements.lock.txt
 altair==6.3.0
 anyio==4.16.0
 attrs==26.1.0
@@ -34,6 +34,7 @@ pyyaml==6.0.4
 referencing==0.37.0
 requests==2.34.2
 rpds-py==2026.9.1
+ruff==0.17.6
 scikit-learn==1.9.1
 scipy==1.18.1
 starlette==1.10.0

@@ -9,12 +9,7 @@ Step 1 implements ingestion of the two real CSVs. Later steps extend ``run``.
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
 
 import pandas as pd
 
@@ -24,6 +19,8 @@ from src.config import load_config
 from src.ingest import csv_loader, join
 from src.model import loader, predict
 from src.storage import database, repository
+
+ROOT = Path(__file__).resolve().parents[1]
 
 ML_COLUMNS = [
     "run_id",
@@ -97,6 +94,8 @@ def _predict(conn, cfg: dict) -> None:
             f"[warn]   installed scikit-learn {model.installed_sklearn_version} != "
             f"pickle {model.pickle_sklearn_version}"
         )
+    if model.hash_matches is False:
+        print("[warn]   model file hash does not match the value in model_card.json")
     ml = pd.read_sql_query("SELECT * FROM ml_samples", conn)
     if ml.empty:
         print("[predict] skipped (empty ml_samples)")

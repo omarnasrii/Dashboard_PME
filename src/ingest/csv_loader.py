@@ -95,13 +95,13 @@ def load_ml_dataset(path: str | Path) -> tuple[pd.DataFrame, pd.DataFrame]:
 
     reasons = pd.Series("", index=df.index, dtype=object)
     df["fenetre"] = pd.to_numeric(df["fenetre"], errors="coerce")
-    for col in schemas.FEATURE_COLUMNS + [schemas.TARGET_COLUMN]:
+    for col in [*schemas.FEATURE_COLUMNS, schemas.TARGET_COLUMN]:
         df[col] = pd.to_numeric(df[col], errors="coerce")
 
     reasons = _append(reasons, df["run_id"].isna() | df["run_id"].eq(""), "run_id missing")
     reasons = _append(reasons, df["fenetre"].isna(), "fenetre not numeric")
     reasons = _append(reasons, ~df["partition"].isin(PARTITIONS), "partition not in {entrainement,validation,test}")
-    for col in schemas.FEATURE_COLUMNS + [schemas.TARGET_COLUMN]:
+    for col in [*schemas.FEATURE_COLUMNS, schemas.TARGET_COLUMN]:
         reasons = _append(reasons, df[col].isna(), f"{col} missing/not numeric")
     reasons = _append(reasons, df.duplicated(["run_id", "fenetre"], keep="first"), "duplicate (run_id, fenetre)")
 

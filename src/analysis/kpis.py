@@ -54,3 +54,18 @@ def kpi_cards(df: pd.DataFrame, cfg: dict | None = None) -> dict[str, float]:
         "utilization_pct": float(utilization_pct(echo, cap)),
         "availability_pct": derived_availability_pct(df, loss_max),
     }
+
+
+def dataset_facts(raw: pd.DataFrame, ml: pd.DataFrame) -> dict[str, int]:
+    """Counts for the Data & Limitations page, read from the stored tables."""
+    facts: dict[str, int] = {}
+    if not raw.empty:
+        facts["fenetres"] = len(raw)
+        facts["sessions"] = int(raw["run_id"].nunique())
+        facts["fenetres_par_session"] = int(raw.groupby("run_id").size().max())
+        facts["scenarios"] = int(raw["scenario"].nunique())
+    if not ml.empty:
+        facts["entrainement"] = int((ml["partition"] == "entrainement").sum())
+        facts["validation"] = int((ml["partition"] == "validation").sum())
+        facts["test"] = int((ml["partition"] == "test").sum())
+    return facts

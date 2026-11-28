@@ -53,3 +53,16 @@ def partition_scores(ml: pd.DataFrame) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows).sort_values("partition").reset_index(drop=True)
+
+
+def rf_trails_baseline(ml: pd.DataFrame) -> bool:
+    """True if the RF MAE exceeds the baseline MAE on every out-of-sample partition.
+
+    Partitions whose target the model learned from (``entrainement``) are excluded,
+    because their scores are in-sample.
+    """
+    scores = partition_scores(ml)
+    out_of_sample = scores[scores["partition"].isin(["validation", "test"])]
+    if out_of_sample.empty:
+        return False
+    return bool((out_of_sample["rf_mae"] > out_of_sample["baseline_mae"]).all())

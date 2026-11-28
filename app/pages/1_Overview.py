@@ -2,11 +2,6 @@
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-
 import streamlit as st
 
 from src import ui
@@ -16,6 +11,8 @@ from src.viz import charts
 ui.page_header("Vue d'ensemble")
 
 conn, cfg = ui.get_context()
+cap = cfg["network"]["link_capacity_mbps"]
+loss_max = cfg["network"]["availability_loss_max_pct"]
 sessions, scenarios, _ = ui.sidebar(conn, cfg, show_partition=False)
 raw = ui.read_table(conn, "raw_windows")
 if raw.empty:
@@ -31,15 +28,15 @@ cards = kpis.kpi_cards(sel, cfg)
 top = st.columns(4)
 top[0].metric("Débit écho (Mbit/s)", f"{cards['debit_echo_mbps']:.3f}", help="Débit écho moyen de la sélection")
 top[1].metric("Débit offert (Mbit/s)", f"{cards['debit_offert_mbps']:.3f}", help="Charge offerte moyenne")
-top[2].metric("Utilisation (%)", f"{cards['utilization_pct']:.1f}", help="Débit écho / plafond de 4 Mbit/s")
-top[3].metric("Disponibilité % (dérivée)", f"{cards['availability_pct']:.1f}", help="Part des fenêtres avec pertes sous 50 %")
+top[2].metric("Utilisation (%)", f"{cards['utilization_pct']:.1f}", help=f"Débit écho / plafond de {cap:g} Mbit/s")
+top[3].metric("Disponibilité % (dérivée)", f"{cards['availability_pct']:.1f}", help=f"Part des fenêtres avec pertes sous {loss_max:g} %")
 mid = st.columns(3)
 mid[0].metric("RTT moyen (ms)", f"{cards['rtt_moyen_ms']:.3f}")
 mid[1].metric("RTT p95 (ms)", f"{cards['rtt_p95_ms']:.3f}")
 mid[2].metric("Pertes (%)", f"{cards['perte_echo_pct']:.3f}")
 
 st.divider()
-st.plotly_chart(charts.throughput_timeseries(sel, cfg["network"]["link_capacity_mbps"]), width="stretch")
+st.plotly_chart(charts.throughput_timeseries(sel, cap), width="stretch")
 log_rtt = st.toggle("Échelle log pour le RTT", value=False)
 st.plotly_chart(charts.rtt_loss_timeseries(sel, log_rtt=log_rtt), width="stretch")
 
@@ -56,4 +53,4 @@ summary = summary.rename(
     }
 )
 st.dataframe(ui.format_table(summary), width="stretch", hide_index=True)
-st.caption("La disponibilité est dérivée (part des fenêtres avec pertes sous 50 %).")
+st.caption(f"La disponibilité est dérivée (part des fenêtres avec pertes sous {loss_max:g} %).")

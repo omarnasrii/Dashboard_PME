@@ -2,11 +2,6 @@
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-
 import streamlit as st
 
 from src import ui
@@ -28,11 +23,17 @@ scores = predict.partition_scores(ml).rename(
 )
 scores["Partition"] = scores["Partition"].map(ui.PARTITION_LABELS).fillna(scores["Partition"])
 st.dataframe(ui.format_table(scores), width="stretch", hide_index=True)
-st.error(
-    "La forêt aléatoire est en retrait par rapport à la référence triviale (persistance) "
-    "en validation et en test. Les scores d'entraînement sont en échantillon "
-    "(calculés sur les données d'apprentissage)."
-)
+if predict.rf_trails_baseline(ml):
+    st.error(
+        "La forêt aléatoire est en retrait par rapport à la référence triviale (persistance) "
+        "en validation et en test. Les scores d'entraînement sont en échantillon "
+        "(calculés sur les données d'apprentissage)."
+    )
+else:
+    st.success(
+        "La forêt aléatoire égale ou dépasse la référence de persistance hors échantillon "
+        "pour cette sélection. Les scores d'entraînement restent en échantillon."
+    )
 
 sel = ml[ml["run_id"].isin(sessions) & ml["target_scenario"].isin(scenarios) & ml["partition"].isin(partitions)]
 if sel.empty:
@@ -66,5 +67,5 @@ st.subheader("Résidus")
 st.plotly_chart(charts.residuals(sel), width="stretch")
 st.caption(
     "Le modèle prédit le débit écho, plafonné par le lien. Il signale la saturation "
-    "(proche de 4 Mbit/s) mais ne dit pas de combien la charge offerte dépasse la capacité."
+    f"(proche de {cap:g} Mbit/s) mais ne dit pas de combien la charge offerte dépasse la capacité."
 )

@@ -16,8 +16,8 @@ CONFIG_PATH = Path(__file__).resolve().parents[1] / "config.yaml"
 
 def load_config(path: str | Path = CONFIG_PATH) -> dict[str, Any]:
     """Load and return the YAML configuration as a dictionary."""
-    with open(path, "r", encoding="utf-8") as fh:
+    with open(path, encoding="utf-8") as fh:
         return yaml.safe_load(fh)
 
 
-__all__ = ["load_config", "CONFIG_PATH"]
+__all__ = ["CONFIG_PATH", "load_config"]

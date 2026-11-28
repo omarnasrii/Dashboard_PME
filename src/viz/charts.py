@@ -9,14 +9,14 @@ import plotly.graph_objects as go
 
 SCENARIO_COLORS = {"faible": "#16a34a", "moyen": "#f59e0b", "fort": "#dc2626"}
 CAP_COLOR = "#dc2626"
-_LAYOUT = dict(
-    template="plotly_white",
-    height=380,
-    margin=dict(l=10, r=10, t=30, b=10),
-    legend=dict(orientation="h", y=-0.2),
-    font=dict(family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", color="#0f172a"),
-    colorway=["#2563eb", "#16a34a", "#f59e0b", "#7c3aed", "#dc2626"],
-)
+_LAYOUT = {
+    "template": "plotly_white",
+    "height": 380,
+    "margin": {"l": 10, "r": 10, "t": 30, "b": 10},
+    "legend": {"orientation": "h", "y": -0.2},
+    "font": {"family": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", "color": "#0f172a"},
+    "colorway": ["#2563eb", "#16a34a", "#f59e0b", "#7c3aed", "#dc2626"],
+}
 
 
 def _sorted_time(df: pd.DataFrame, xcol: str) -> pd.DataFrame:
@@ -43,8 +43,8 @@ def throughput_timeseries(df: pd.DataFrame, cap_mbps: float, xcol: str = "debut_
     """Débit offert vs écho, avec la ligne de plafond et les bandes de scénario."""
     d = _sorted_time(df, xcol)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=d[xcol], y=d["debit_offert_mbps"], name="Offert", mode="lines+markers", line=dict(color="#2563eb", width=2), marker=dict(size=4)))
-    fig.add_trace(go.Scatter(x=d[xcol], y=d["debit_echo_mbps"], name="Écho", mode="lines+markers", line=dict(color="#16a34a", width=2), marker=dict(size=4)))
+    fig.add_trace(go.Scatter(x=d[xcol], y=d["debit_offert_mbps"], name="Offert", mode="lines+markers", line={"color": "#2563eb", "width": 2}, marker={"size": 4}))
+    fig.add_trace(go.Scatter(x=d[xcol], y=d["debit_echo_mbps"], name="Écho", mode="lines+markers", line={"color": "#16a34a", "width": 2}, marker={"size": 4}))
     fig.add_hline(y=cap_mbps, line_dash="dash", line_color=CAP_COLOR, annotation_text=f"plafond {cap_mbps} Mbit/s", annotation_position="top left")
     fig.update_layout(**_LAYOUT, yaxis_title="Mbit/s")
     return _scenario_bands(fig, d, xcol)
@@ -54,13 +54,13 @@ def rtt_loss_timeseries(df: pd.DataFrame, xcol: str = "debut_utc", log_rtt: bool
     """RTT moyen/p95 (échelle log optionnelle) et pertes sur un second axe."""
     d = _sorted_time(df, xcol)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=d[xcol], y=d["rtt_moyen_ms"], name="RTT moyen (ms)", line=dict(color="#7c3aed", width=2)))
-    fig.add_trace(go.Scatter(x=d[xcol], y=d["rtt_p95_ms"], name="RTT p95 (ms)", line=dict(color="#a78bfa", width=2, dash="dot")))
+    fig.add_trace(go.Scatter(x=d[xcol], y=d["rtt_moyen_ms"], name="RTT moyen (ms)", line={"color": "#7c3aed", "width": 2}))
+    fig.add_trace(go.Scatter(x=d[xcol], y=d["rtt_p95_ms"], name="RTT p95 (ms)", line={"color": "#a78bfa", "width": 2, "dash": "dot"}))
     fig.add_trace(go.Bar(x=d[xcol], y=d["perte_echo_pct"], name="Pertes (%)", yaxis="y2", marker_color="#fca5a5"))
     fig.update_layout(
         **_LAYOUT,
-        yaxis=dict(title="RTT (ms)", type="log" if log_rtt else "linear"),
-        yaxis2=dict(title="Pertes (%)", overlaying="y", side="right", showgrid=False),
+        yaxis={"title": "RTT (ms)", "type": "log" if log_rtt else "linear"},
+        yaxis2={"title": "Pertes (%)", "overlaying": "y", "side": "right", "showgrid": False},
     )
     return fig
 
@@ -69,9 +69,9 @@ def predictions_timeseries(df: pd.DataFrame, cap_mbps: float, xcol: str = "targe
     """Réel (fenêtre suivante) vs forêt aléatoire vs référence de persistance."""
     d = _sorted_time(df, xcol)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=d[xcol], y=d["target_actual"], name="Réel (fenêtre suivante)", mode="markers", marker=dict(color="#0f172a", size=6)))
-    fig.add_trace(go.Scatter(x=d[xcol], y=d["rf_prediction"], name="Forêt aléatoire", line=dict(color="#2563eb", width=2)))
-    fig.add_trace(go.Scatter(x=d[xcol], y=d["baseline_prediction"], name="Référence (persistance)", line=dict(color="#f59e0b", width=2, dash="dash")))
+    fig.add_trace(go.Scatter(x=d[xcol], y=d["target_actual"], name="Réel (fenêtre suivante)", mode="markers", marker={"color": "#0f172a", "size": 6}))
+    fig.add_trace(go.Scatter(x=d[xcol], y=d["rf_prediction"], name="Forêt aléatoire", line={"color": "#2563eb", "width": 2}))
+    fig.add_trace(go.Scatter(x=d[xcol], y=d["baseline_prediction"], name="Référence (persistance)", line={"color": "#f59e0b", "width": 2, "dash": "dash"}))
     fig.add_hline(y=cap_mbps, line_dash="dash", line_color=CAP_COLOR)
     fig.update_layout(**_LAYOUT, yaxis_title="Débit écho (Mbit/s)")
     return fig

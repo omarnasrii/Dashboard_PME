@@ -7,11 +7,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from scripts import run_pipeline
 from src import schemas
 from src.config import load_config
 from src.ingest import csv_loader
 from src.storage import database, repository
-from scripts import run_pipeline
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw" / "mesures_brutes.csv"
@@ -117,7 +117,8 @@ def test_pipeline_idempotent(tmp_path):
     second = repository.table_counts(conn)
 
     # Data tables must not grow on re-run; ingest_log is an append-only history.
-    data = lambda counts: {k: v for k, v in counts.items() if k != "ingest_log"}
+    def data(counts):
+        return {k: v for k, v in counts.items() if k != "ingest_log"}
     assert data(first) == data(second)
     assert first["raw_windows"] == 144
     assert first["ml_samples"] == 126
