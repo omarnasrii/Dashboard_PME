@@ -54,7 +54,9 @@ def _cfg(tmp_path: Path, sample_dir: Path, raw_dir: Path = RAW) -> dict:
 def test_pipeline_flags_synthetic_and_computes_summary(tmp_path):
     sample = tmp_path / "sample"
     gen.write_files(sample)
-    cfg = _cfg(tmp_path, sample)
+    # Empty raw dir: this test covers the synthetic-only path. The real
+    # Person 1/2 files now live in data/raw/ and would take precedence.
+    cfg = _cfg(tmp_path, sample, raw_dir=tmp_path / "no_raw")
     conn = database.connect(cfg["data"]["database"])
     database.create_schema(conn)
     run_pipeline.run(conn, cfg)

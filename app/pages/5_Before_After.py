@@ -1,4 +1,4 @@
-"""Page 5 : Avant / Après (synthétique tant que la Personne 2 n'a pas livré)."""
+"""Page 5 : Avant / Après (campagne QoS réelle de la Personne 2)."""
 
 from __future__ import annotations
 
@@ -15,15 +15,9 @@ conn, cfg = ui.get_context()
 ui.sidebar(conn, cfg, show_partition=False)
 ui.synthetic_banner(conn)
 
-st.info(
-    "En attente de la Personne 2. Les vrais fichiers `data/raw/measurements_qos.csv` et, "
-    "en option, `comparison_summary.csv` (avec les p-values) remplaceront les valeurs "
-    "synthétiques au prochain lancement du pipeline."
-)
-
 summary = ui.read_table(conn, "comparison_summary")
 if summary.empty:
-    st.info("Aucune donnée de comparaison. Lancez `python scripts/generate_placeholder_qos_data.py` puis `python scripts/run_pipeline.py`.")
+    st.info("Aucune donnée de comparaison. Lancez `python scripts/run_pipeline.py`.")
     st.stop()
 
 if not comparison.has_pvalues(summary):
