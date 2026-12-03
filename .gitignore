@@ -29,3 +29,11 @@ opencode.json
 # --- OS -------------------------------------------------------------------
 .DS_Store
 Thumbs.db
+
+# --- Generated reports & screenshots ----------------------------------------
+docs/dashboard_rapport.pdf
+docs/dashboard_rapport.docx
+docs/.~lock.dashboard_rapport.docx#
+screenshots/
+run.txt
+rederive/
