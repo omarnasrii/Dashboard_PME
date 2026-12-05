@@ -30,9 +30,9 @@ The Streamlit app displays all 6 pages with real data.
 ### Quickstart
 
 ```bash
-uv venv --python 3.14 .venv && source .venv/bin/activate
-uv pip install -r requirements-dev.txt
-uv pip install -e .                # makes the `src` package importable
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+pip install -e .                # makes the `src` package importable
 
 python scripts/run_pipeline.py
 streamlit run app/main.py
@@ -76,13 +76,13 @@ ruff check .
 
 ## Setup
 
-Use **Python 3.14** (matches the project environment). The package `scikit-learn==1.9.1` has wheels for it. Use `uv`:
+Use **Python 3.14** (matches the project environment). The package `scikit-learn==1.9.1` has wheels for it.
 
 ```bash
-uv venv --python 3.14 .venv
+python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-uv pip install -r requirements-dev.txt   # runtime dependencies plus dev tools
-uv pip install -e .                      # install this project in editable mode
+pip install -r requirements-dev.txt   # runtime dependencies plus dev tools
+pip install -e .                      # install this project in editable mode
 
 python scripts/run_pipeline.py
 streamlit run app/main.py
