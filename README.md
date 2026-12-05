@@ -29,6 +29,7 @@ The Streamlit app displays all 6 pages with real data.
 
 ### Quickstart
 
+**Linux / macOS / Git Bash:**
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
@@ -36,6 +37,32 @@ pip install -e .                # makes the `src` package importable
 
 python scripts/run_pipeline.py
 streamlit run app/main.py
+pytest -q
+ruff check .
+```
+
+**Windows CMD:**
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-dev.txt
+pip install -e .
+
+python scripts\run_pipeline.py
+streamlit run app\main.py
+pytest -q
+ruff check .
+```
+
+**Windows PowerShell:**
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+pip install -e .
+
+python scripts\run_pipeline.py
+streamlit run app\main.py
 pytest -q
 ruff check .
 ```
@@ -78,14 +105,37 @@ ruff check .
 
 Use **Python 3.14** (matches the project environment). The package `scikit-learn==1.9.1` has wheels for it.
 
+**Linux / macOS / Git Bash:**
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt   # runtime dependencies plus dev tools
-pip install -e .                      # install this project in editable mode
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+pip install -e .
 
 python scripts/run_pipeline.py
 streamlit run app/main.py
+```
+
+**Windows CMD:**
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-dev.txt
+pip install -e .
+
+python scripts\run_pipeline.py
+streamlit run app\main.py
+```
+
+**Windows PowerShell:**
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+pip install -e .
+
+python scripts\run_pipeline.py
+streamlit run app\main.py
 ```
 
 The editable install (`-e .`) puts the `src` package on the path. Run it once per environment.
